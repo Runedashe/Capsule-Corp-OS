@@ -247,8 +247,18 @@ export default function Marketplace() {
 
       alert(`Purchase successful! Your download will begin shortly.`);
       
-      if (item.file_url) {
-        window.open(item.file_url, '_blank');
+      const ALLOWED_HOSTS = []; // ACTION REQUIRED: Add your allowed hosts before merging
+      const isSafeExternalUrl = (url, allowedHosts) => {
+        if (!url) return false;
+        try {
+          const parsed = new URL(String(url).replace(/[\t\n\r]/g, ''));
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+          return allowedHosts.some((h) => parsed.hostname === h || parsed.hostname.endsWith('.' + h));
+        } catch (e) { return false; }
+      };
+
+      if (item.file_url && isSafeExternalUrl(item.file_url, ALLOWED_HOSTS)) {
+        window.open(item.file_url, '_blank', 'noopener,noreferrer');
       }
       
       loadData();
